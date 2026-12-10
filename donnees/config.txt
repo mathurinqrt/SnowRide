@@ -1,0 +1,3 @@
+# SnowRide - configuration
+# mot de passe du gestionnaire (unique, cf. rendu 1)
+motDePasse=SnowRide2026

@@ -1,0 +1,104 @@
+# =============================================================
+# SnowRide - Domaine fictif "Les Trois Vallees du Pic"
+# 22 points, 33 pistes, 20 remontees, 3 bornes
+# Unites : altitude m, duree min, longueur m, capacite skieurs/h
+# =============================================================
+[DOMAINE]
+Les Trois Vallees du Pic
+[POINTS]
+# id;nom;altitude;type
+P1;Bas de station;1300;BAS_DE_STATION
+P2;Village des Pins;1450;GARE_REMONTEE
+P3;Plateau du Moulin;1700;GARE_REMONTEE
+P4;Gare des Chamois;1850;GARE_REMONTEE
+P5;Col des Chamois;2300;COL
+P6;Sommet du Grand Pic;2800;SOMMET
+P7;Lac Vert;2100;GARE_REMONTEE
+P8;Crete de l'Ours;2500;SOMMET
+P9;Combe de l'Ours;1950;GARE_REMONTEE
+P10;Bas des Melezes;1400;BAS_DE_STATION
+P11;Clairiere;1600;GARE_REMONTEE
+P12;Col du Renard;2250;COL
+P13;Pointe du Renard;2650;SOMMET
+P14;Vallon Blanc;2000;GARE_REMONTEE
+P15;Refuge des Aigles;2200;GARE_REMONTEE
+P16;Tete des Aigles;2600;SOMMET
+P17;Glacier;3000;SOMMET
+P18;Plan du Glacier;2400;GARE_REMONTEE
+P19;Bois Noir;1550;GARE_REMONTEE
+P20;Les Granges;1350;BAS_DE_STATION
+P21;Belvedere;2350;SOMMET
+P22;La Source;1800;GARE_REMONTEE
+[PISTES]
+# id;nom;depart;arrivee;niveau;duree;longueur;etat
+PI1;Le Grand Mur;P6;P5;NOIRE;5;1400;OUVERTE
+PI2;L'Arete;P6;P8;ROUGE;6;1800;OUVERTE
+PI3;Les Chamois;P5;P4;ROUGE;6;1700;OUVERTE
+PI4;Le Lac;P5;P7;BLEUE;7;1600;OUVERTE
+PI5;La Gare;P4;P3;BLEUE;5;1300;OUVERTE
+PI6;Le Retour;P3;P1;VERTE;10;2600;OUVERTE
+PI7;Les Pins;P3;P2;BLEUE;7;1900;OUVERTE
+PI8;Le Village;P2;P1;VERTE;4;900;OUVERTE
+PI9;La Descente du Lac;P7;P3;ROUGE;8;2300;OUVERTE
+PI10;Le Couloir de l'Ours;P8;P9;NOIRE;6;1500;OUVERTE
+PI11;Le Balcon;P8;P7;BLEUE;6;1500;OUVERTE
+PI12;La Longue;P9;P10;ROUGE;9;2900;OUVERTE
+PI13;La Combe;P9;P11;BLEUE;8;2200;OUVERTE
+PI14;Les Melezes;P11;P10;VERTE;5;1200;OUVERTE
+PI15;Le Renard;P12;P9;ROUGE;7;1600;OUVERTE
+PI16;La Pointe;P13;P12;NOIRE;4;1000;OUVERTE
+PI17;Le Grand Vallon;P13;P14;ROUGE;9;2500;OUVERTE
+PI18;Le Vallon;P12;P14;BLEUE;6;1500;OUVERTE
+PI19;Les Clairieres;P14;P11;BLEUE;8;2100;OUVERTE
+PI20;Les Aigles;P16;P15;ROUGE;5;1300;OUVERTE
+PI21;Le Precipice;P16;P14;NOIRE;7;1900;OUVERTE
+PI22;La Glaciere;P17;P18;NOIRE;8;2200;OUVERTE
+PI23;La Traversee;P17;P16;ROUGE;10;2800;OUVERTE
+PI24;Le Plan;P18;P15;BLEUE;5;1200;OUVERTE
+PI25;La Foret Noire;P15;P19;ROUGE;12;3200;OUVERTE
+PI26;Les Granges;P19;P20;VERTE;5;1100;OUVERTE
+PI27;Le Belvedere;P21;P22;ROUGE;7;1900;OUVERTE
+PI28;La Corniche;P21;P15;BLEUE;6;1500;OUVERTE
+PI29;La Source;P22;P20;BLEUE;8;2100;OUVERTE
+PI30;La Liaison des Melezes;P10;P20;VERTE;6;1400;OUVERTE
+PI31;La Liaison du Village;P20;P1;VERTE;7;1500;OUVERTE
+PI32;Le Bois;P22;P19;BLEUE;6;1500;OUVERTE
+PI33;Le Raccourci;P5;P7;NOIRE;4;1100;OUVERTE
+[REMONTEES]
+# id;nom;depart;arrivee;type;duree;longueur;capacite;etat
+R1;Telecabine du Moulin;P1;P3;TELECABINE;12;2600;2800;OUVERTE
+R2;Telesiege des Chamois;P3;P4;TELESIEGE;7;1200;2000;OUVERTE
+R3;Telesiege du Grand Pic;P4;P6;TELESIEGE;14;2400;1800;OUVERTE
+R4;Teleski du Col;P4;P5;TELESKI;8;1300;900;OUVERTE
+R5;Teleski du Village;P1;P2;TELESKI;5;600;1000;OUVERTE
+R6;Telesiege du Lac;P2;P7;TELESIEGE;11;2000;1600;OUVERTE
+R7;Teleski de l'Ours;P7;P8;TELESKI;9;1100;800;OUVERTE
+R8;Telesiege de la Combe;P9;P8;TELESIEGE;10;1500;1500;OUVERTE
+R9;Telesiege des Melezes;P10;P11;TELESIEGE;6;900;2200;OUVERTE
+R10;Telecabine du Renard;P11;P12;TELECABINE;13;2300;2400;OUVERTE
+R11;Teleski de la Pointe;P12;P13;TELESKI;8;1000;700;OUVERTE
+R12;Telesiege du Vallon;P14;P15;TELESIEGE;5;700;1400;OUVERTE
+R13;Telesiege des Aigles;P15;P16;TELESIEGE;9;1300;1500;OUVERTE
+R14;Funiculaire du Glacier;P18;P17;FUNICULAIRE;10;1900;1200;OUVERTE
+R15;Telesiege du Plan;P15;P18;TELESIEGE;7;1100;1300;OUVERTE
+R16;Telesiege du Bois Noir;P19;P14;TELESIEGE;10;1700;1800;OUVERTE
+R17;Teleski des Granges;P20;P19;TELESKI;5;500;1000;OUVERTE
+R18;Telecabine de la Source;P20;P22;TELECABINE;11;2200;2400;OUVERTE
+R19;Telesiege du Belvedere;P22;P21;TELESIEGE;12;2100;1600;OUVERTE
+R20;Teleski de la Clairiere;P11;P22;TELESKI;6;700;900;OUVERTE
+[SERVICES]
+# id;nom;type;point
+S1;Restaurant du Moulin;RESTAURANT;P3
+S2;Salle des Chamois;SALLE_HORS_SAC;P4
+S3;Poste de secours du Pic;POSTE_SECOURS;P6
+S4;Restaurant du Lac Vert;RESTAURANT;P7
+S5;Sanitaires des Melezes;SANITAIRES;P10
+S6;Refuge des Aigles;RESTAURANT;P15
+S7;Poste de secours du Glacier;POSTE_SECOURS;P18
+S8;Salle des Granges;SALLE_HORS_SAC;P20
+S9;Sanitaires de la Source;SANITAIRES;P22
+[BORNES]
+# id;point
+B1;P1
+B2;P10
+B3;P20

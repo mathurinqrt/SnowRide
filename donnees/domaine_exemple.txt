@@ -1,0 +1,49 @@
+# =============================================================
+# SnowRide - Fichier de description d'un domaine skiable
+# Unites : altitude en m, duree en min, longueur en m,
+# capacite en skieurs/heure
+# Separateur : ';' Commentaires : lignes commencant par '#'
+# =============================================================
+[DOMAINE]
+# nom
+Domaine des Aiguilles
+[POINTS]
+# id;nom;altitude;type
+P1;Sommet de l'Aiguille;2700;SOMMET
+P2;Col du Loup;2350;COL
+P3;Crete des Lacs;2400;SOMMET
+P4;Gare du Soleil;1900;GARE_REMONTEE
+P5;Lac Blanc;2000;GARE_REMONTEE
+P6;Plateau des Marmottes;1600;GARE_REMONTEE
+P7;Bois Joli;1400;GARE_REMONTEE
+P8;Bas de station;1200;BAS_DE_STATION
+[PISTES]
+# id;nom;depart;arrivee;niveau;duree;longueur;etat
+PI1;Le Mur;P1;P2;NOIRE;4;1100;OUVERTE
+PI2;Les Cretes;P1;P3;ROUGE;5;1500;OUVERTE
+PI3;La Combe;P2;P4;BLEUE;6;1900;OUVERTE
+PI4;Le Couloir;P2;P6;ROUGE;5;1700;OUVERTE
+PI5;Lac Blanc;P3;P5;BLEUE;4;1200;OUVERTE
+PI6;Le Ravin;P3;P7;NOIRE;6;1900;OUVERTE
+PI7;Les Pres;P4;P6;VERTE;7;1500;OUVERTE
+PI8;La Foret;P5;P7;ROUGE;5;1600;OUVERTE
+PI9;Le Retour;P6;P8;BLEUE;8;2200;OUVERTE
+PI10;Le Chemin;P7;P8;VERTE;9;2000;OUVERTE
+PI11;La Directe;P4;P8;BLEUE;6;2100;OUVERTE
+PI12;Le Schuss;P4;P8;ROUGE;4;1800;OUVERTE
+[REMONTEES]
+# id;nom;depart;arrivee;type;duree;longueur;capacite;etat
+R1;Telecabine du Soleil;P8;P4;TELECABINE;10;1800;2400;OUVERTE
+R2;Telesiege de l'Aiguille;P4;P1;TELESIEGE;8;1500;1800;OUVERTE
+R3;Teleski du Loup;P6;P2;TELESKI;9;1100;900;OUVERTE
+R4;Telesiege des Lacs;P7;P3;TELESIEGE;11;2100;2000;OUVERTE
+R5;Teleski du Lac;P5;P3;TELESKI;5;700;800;OUVERTE
+R6;Teleski des Bois;P8;P7;TELESKI;7;1200;1000;OUVERTE
+[SERVICES]
+# id;nom;type;point
+S1;Refuge du Soleil;SALLE_HORS_SAC;P4
+S2;Restaurant du Lac;RESTAURANT;P5
+S3;Sanitaires des Marmottes;SANITAIRES;P6
+[BORNES]
+# id;point
+B1;P8

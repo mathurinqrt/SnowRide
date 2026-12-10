@@ -1,0 +1,48 @@
+# =============================================================
+# SnowRide - Fichier VOLONTAIREMENT FAUX (test des exceptions)
+# Chaque erreur est annoncee par un commentaire "ERREUR n".
+# Resultat attendu : le chargement echoue avec la liste des
+# 12 erreurs et leur numero de ligne, sans planter.
+# =============================================================
+[DOMAINE]
+Domaine Test Erreurs
+[POINTS]
+# id;nom;altitude;type
+P1;Bas;1200;BAS_DE_STATION
+P2;Milieu;1800;GARE_REMONTEE
+P3;Haut;2400;SOMMET
+# ERREUR 1 : identifiant deja utilise
+P2;Doublon;1900;COL
+# ERREUR 2 : altitude qui n'est pas un nombre
+P4;Col sans chiffre;deux mille;COL
+# ERREUR 3 : type de point inconnu
+P5;Plage;1500;PLAGE
+[PISTES]
+# id;nom;depart;arrivee;niveau;duree;longueur;etat
+PI1;Correcte;P3;P1;ROUGE;8;2500;OUVERTE
+# ERREUR 4 : point d'arrivee inexistant
+PI2;Vers nulle part;P3;P9;BLEUE;6;1500;OUVERTE
+# ERREUR 5 : piste qui monte (P1 1200 m -> P3 2400 m)
+PI3;Piste montante;P1;P3;VERTE;10;2000;OUVERTE
+# ERREUR 6 : niveau inconnu
+PI4;Arc-en-ciel;P3;P2;VIOLETTE;5;1200;OUVERTE
+# ERREUR 7 : il manque un champ (pas d'etat)
+PI5;Incomplete;P2;P1;BLEUE;4;900
+# ERREUR 8 : duree nulle
+PI6;Eclair;P2;P1;ROUGE;0;800;OUVERTE
+[REMONTEES]
+# id;nom;depart;arrivee;type;duree;longueur;capacite;etat
+R1;Correcte;P1;P3;TELESIEGE;12;2200;1800;OUVERTE
+# ERREUR 9 : remontee qui descend (P3 2400 m -> P1 1200 m)
+R2;Remontee descendante;P3;P1;TELESKI;6;1000;900;OUVERTE
+# ERREUR 10 : capacite negative
+R3;Capacite negative;P1;P2;TELESKI;5;700;-500;OUVERTE
+# ERREUR 11 : etat inconnu
+R4;Etat bizarre;P2;P3;TELECABINE;8;1300;2000;EN_PANNE
+[SERVICES]
+# id;nom;type;point
+S1;Restaurant;RESTAURANT;P2
+[BORNES]
+# id;point
+# ERREUR 12 : borne placee sur un point inexistant
+B1;P42
