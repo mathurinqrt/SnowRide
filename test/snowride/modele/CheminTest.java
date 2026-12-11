@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class CheminTest {
 
     /**
-     * U11 : l'itinéraire [R6, R4, PI5] fait 22 min, 4500 m et 1 descente.
+     * U11 : l'itinéraire [R6, R4, PI5] fait 22 min, 4500 m et une descente.
      */
     @Test
     public void u11Totaux() {
