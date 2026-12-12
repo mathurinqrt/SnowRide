@@ -52,6 +52,7 @@ public class VueConsole {
             System.out.println("4. Mettre à jour un service");
             System.out.println("5. Analyse des capacités (flot, goulots, taux)");
             System.out.println("6. Modifier une capacité / doubler une remontée");
+     System.out.println("7. Points trop éloignés d'un service (extension)");
             System.out.println("0. Retour");
         } else {
             System.out.println("===== MENU USAGER =====");
@@ -59,6 +60,7 @@ public class VueConsole {
             System.out.println("2. Rechercher un itinéraire");
             System.out.println("3. Rechercher un parcours de glisse");
             System.out.println("4. Définir mes critères");
+     System.out.println("5. Service le plus proche : restaurant, poste de secours... (extension)");
             System.out.println("0. Retour");
         }
     }

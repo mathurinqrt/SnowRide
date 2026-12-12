@@ -4,6 +4,7 @@ import snowride.algorithmes.AnalyseCapacite;
 import snowride.algorithmes.Dijkstra;
 import snowride.algorithmes.Parcours;
 import snowride.algorithmes.RechercheBoucle;
+import snowride.algorithmes.ServicePlusProche;
 import snowride.donnees.ChargeurDomaine;
 import snowride.donnees.Configuration;
 import snowride.donnees.FormatFichierException;
@@ -21,6 +22,7 @@ import snowride.modele.Preference;
 import snowride.modele.Remontee;
 import snowride.modele.Service;
 import snowride.modele.TypeRemontee;
+import snowride.modele.TypeService;
 
 import java.io.File;
 import java.io.IOException;
@@ -371,6 +373,9 @@ public class Controleur {
                 break;
             case 4:
                 definirCriteres();
+  break;
+     case 5:
+         chercherServicePlusProche();
                 break;
             case 0:
                 sessionCourante = null;
@@ -654,6 +659,9 @@ public class Controleur {
                 break;
             case 6:
                 modifierCapacite();
+         break;
+     case 7:
+         afficherPointsEloignes();
                 break;
             case 0:
                 sessionCourante = null;
@@ -896,6 +904,104 @@ public class Controleur {
                     + flotAvant + " avant, " + flotApres + " après (" + signe(flotApres - flotAvant) + ").");
             vue.afficherMessage("Goulot(s) après : " + listeIdsRemontees(AnalyseCapacite.goulots(d, source, puits)));
         }
+    }
+
+    // ==================== extension : service le plus proche ====================
+
+    /**
+     * Usager : affiche l'itinéraire le plus rapide vers le service ouvert le plus proche
+     * (restaurant par défaut), en respectant les exclusions de l'usager.
+     */
+    private void chercherServicePlusProche() {
+        DomaineSkiable d = sessionCourante.getDomaine();
+ TypeService type = choisirTypeService();
+        if (type == null) {
+     return;
+        }
+ Point depart = lirePoint(d, "Point de départ", sessionCourante.getDepartParDefaut());
+        if (depart == null) {
+            return;
+        }
+        Itineraire it = ServicePlusProche.versPlusProche(d, depart, type, sessionCourante.getPreference());
+        if (it == null) {
+            if (ServicePlusProche.pointsAvecService(d, type).isEmpty()) {
+  vue.afficherMessage("Aucun service " + type + " ouvert dans ce domaine.");
+     } else {
+  vue.afficherMessage("Aucun service " + type + " atteignable depuis " + depart.getNom()
+          + " avec l'état actuel du domaine et vos critères.");
+     }
+     return;
+ }
+        if (it.getLiaisons().isEmpty()) {
+     Service ici = ServicePlusProche.serviceOuvert(depart, type);
+            vue.afficherMessage("Vous y êtes : " + ici.getNom() + " est sur " + depart.getNom() + ".");
+     return;
+ }
+        List<Liaison> etapes = it.getLiaisons();
+        Point arrivee = etapes.get(etapes.size() - 1).getArrivee();
+        Service s = ServicePlusProche.serviceOuvert(arrivee, type);
+        vue.afficherMessage("Le plus proche : " + s.getId() + " " + s.getNom() + " sur " + arrivee.getNom() + ".");
+        vue.afficherChemin(it);
+    }
+
+    /**
+     * Gestionnaire : liste les points trop éloignés d'un service (au-delà d'un seuil en minutes),
+     * avec le temps vers le service le plus proche.
+     */
+    private void afficherPointsEloignes() {
+        DomaineSkiable d = sessionCourante.getDomaine();
+        TypeService type = choisirTypeService();
+        if (type == null) {
+     return;
+ }
+        double seuil = vue.lireReel("Temps maximal acceptable en minutes : ", 0);
+        vue.afficherMessage("Points avec un service " + type + " ouvert : "
+         + listeIds(ServicePlusProche.pointsAvecService(d, type)));
+ List<Point> loin = ServicePlusProche.pointsTropEloignes(d, type, seuil);
+        if (loin.isEmpty()) {
+            vue.afficherMessage("Tous les points sont à " + VueConsole.nombre(seuil)
+      + " min ou moins d'un service " + type + ".");
+     return;
+ }
+        vue.afficherMessage(loin.size() + " point(s) à plus de " + VueConsole.nombre(seuil) + " min :");
+        for (Point p : loin) {
+     Itineraire versService = ServicePlusProche.versPlusProche(d, p, type, null);
+     String temps = "aucun service atteignable";
+            if (versService != null) {
+  temps = VueConsole.nombre(versService.getDureeTotale()) + " min";
+     }
+            vue.afficherMessage("  " + p.getId() + " " + p.getNom() + " : " + temps);
+        }
+    }
+
+    /**
+     * Fait choisir un type de service (Entrée = RESTAURANT).
+     *
+     * @return le type choisi, ou null si l'utilisateur annule
+     */
+    private TypeService choisirTypeService() {
+ TypeService[] types = TypeService.values();
+        for (int i = 0; i < types.length; i++) {
+     vue.afficherMessage("  " + (i + 1) + ". " + types[i]);
+ }
+        while (true) {
+     String texte = vue.lireTexte("Type de service (Entrée = RESTAURANT, 0 = annuler) : ");
+     if (texte.isEmpty()) {
+  return TypeService.RESTAURANT;
+     }
+     try {
+         int n = Integer.parseInt(texte);
+         if (n == 0) {
+      return null;
+  }
+         if (n >= 1 && n <= types.length) {
+      return types[n - 1];
+  }
+     } catch (NumberFormatException e) {
+  // pas un nombre : on redemande juste en dessous
+            }
+     vue.afficherMessage("Saisie invalide : entrez un numéro entre 1 et " + types.length + ".");
+ }
     }
 
     // ==================== outils ====================
