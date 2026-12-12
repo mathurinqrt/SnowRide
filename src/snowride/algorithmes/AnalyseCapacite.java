@@ -70,22 +70,22 @@ public final class AnalyseCapacite {
         verifier(domaine, source, puits);
         List<Remontee> resultat = new ArrayList<>();
         if (source.equals(puits)) {
-     return resultat;
- }
+            return resultat;
+        }
         Reseau r = new Reseau(domaine);
         r.calculerFlot(source, puits);
- Map<Point, Integer> atteints = r.parcoursResiduel(source);
+        Map<Point, Integer> atteints = r.parcoursResiduel(source);
 
- // on ne regarde que les arcs « aller » (indices pairs)
+        // on ne regarde que les arcs « aller » (indices pairs)
         for (int a = 0; a < r.nbArcs; a = a + 2) {
-     Liaison l = r.liaison[a];
-     if (l instanceof Remontee
-      && atteints.containsKey(r.origine[a])
-      && !atteints.containsKey(r.destination[a])) {
-  resultat.add((Remontee) l);
-     }
+            Liaison l = r.liaison[a];
+            if (l instanceof Remontee
+                    && atteints.containsKey(r.origine[a])
+                    && !atteints.containsKey(r.destination[a])) {
+                resultat.add((Remontee) l);
+            }
         }
- return resultat;
+        return resultat;
     }
 
     /**
@@ -99,51 +99,51 @@ public final class AnalyseCapacite {
      * @throws IllegalArgumentException si le domaine est null
      */
     public static Map<Remontee, Double> tauxCharge(DomaineSkiable domaine) {
- if (domaine == null) {
-     throw new IllegalArgumentException("domaine obligatoire");
- }
+        if (domaine == null) {
+            throw new IllegalArgumentException("domaine obligatoire");
+        }
         List<Point> points = domaine.getPoints();
- int n = points.size();
+        int n = points.size();
         Map<Remontee, Double> demande = new LinkedHashMap<>();
         for (Remontee r : domaine.getRemontees()) {
             demande.put(r, 0.0);
- }
+        }
 
- Map<Remontee, Double> taux = new LinkedHashMap<>();
+        Map<Remontee, Double> taux = new LinkedHashMap<>();
         if (n < 2) {
-     for (Remontee r : demande.keySet()) {
-  taux.put(r, 0.0);
-     }
+            for (Remontee r : demande.keySet()) {
+                taux.put(r, 0.0);
+            }
             return taux;
- }
+        }
 
         double parTrajet = SKIEURS_PAR_HEURE / (n * (n - 1));
         Preference sansPreference = new Preference();
         for (Point a : points) {
-     for (Point b : points) {
-  if (a.equals(b)) {
-      continue;
-         }
-         Itineraire it = Dijkstra.plusCourtChemin(domaine, a, b, sansPreference);
-  if (it == null) {
-      // trajet impossible : il ne charge aucune remontée
-      continue;
-  }
-         for (Liaison l : it.getLiaisons()) {
-      if (l instanceof Remontee) {
-          Remontee r = (Remontee) l;
-   demande.put(r, demande.get(r) + parTrajet);
-      }
-  }
-     }
- }
+            for (Point b : points) {
+                if (a.equals(b)) {
+                    continue;
+                }
+                Itineraire it = Dijkstra.plusCourtChemin(domaine, a, b, sansPreference);
+                if (it == null) {
+                    // trajet impossible : il ne charge aucune remontée
+                    continue;
+                }
+                for (Liaison l : it.getLiaisons()) {
+                    if (l instanceof Remontee) {
+                        Remontee r = (Remontee) l;
+                        demande.put(r, demande.get(r) + parTrajet);
+                    }
+                }
+            }
+        }
 
         for (Remontee r : demande.keySet()) {
-     if (r.getCapacite() > 0) {
-         taux.put(r, demande.get(r) / r.getCapacite());
-     } else {
-         taux.put(r, 0.0);
-     }
+            if (r.getCapacite() > 0) {
+                taux.put(r, demande.get(r) / r.getCapacite());
+            } else {
+                taux.put(r, 0.0);
+            }
         }
         return taux;
     }
@@ -157,8 +157,8 @@ public final class AnalyseCapacite {
      * @throws IllegalArgumentException si un paramètre est null
      */
     private static void verifier(DomaineSkiable domaine, Point source, Point puits) {
- if (domaine == null || source == null || puits == null) {
-     throw new IllegalArgumentException("domaine, source et puits sont obligatoires");
+        if (domaine == null || source == null || puits == null) {
+            throw new IllegalArgumentException("domaine, source et puits sont obligatoires");
         }
     }
 
@@ -171,17 +171,17 @@ public final class AnalyseCapacite {
 
         /**
          * Nombre d'arcs (2 par liaison ouverte).
-  */
+         */
         private final int nbArcs;
 
- /**
-  * Point de départ de chaque arc.
-  */
- private final Point[] origine;
+        /**
+         * Point de départ de chaque arc.
+         */
+        private final Point[] origine;
 
- /**
-  * Point d'arrivée de chaque arc.
-  */
+        /**
+         * Point d'arrivée de chaque arc.
+         */
         private final Point[] destination;
 
         /**
@@ -189,162 +189,162 @@ public final class AnalyseCapacite {
          */
         private final int[] residu;
 
- /**
-  * Liaison d'origine de chaque arc.
+        /**
+         * Liaison d'origine de chaque arc.
          */
         private final Liaison[] liaison;
 
         /**
          * Arcs qui partent de chaque point.
-  */
+         */
         private final Map<Point, List<Integer>> sortants = new HashMap<>();
 
- /**
-  * Construit le graphe résiduel avec les liaisons ouvertes du domaine.
+        /**
+         * Construit le graphe résiduel avec les liaisons ouvertes du domaine.
          *
-  * @param domaine le domaine
+         * @param domaine le domaine
          */
         Reseau(DomaineSkiable domaine) {
-     List<Liaison> ouvertes = new ArrayList<>();
-     for (Liaison l : domaine.getLiaisons()) {
-         if (l.estOuverte()) {
-      ouvertes.add(l);
-         }
-     }
+            List<Liaison> ouvertes = new ArrayList<>();
+            for (Liaison l : domaine.getLiaisons()) {
+                if (l.estOuverte()) {
+                    ouvertes.add(l);
+                }
+            }
             nbArcs = 2 * ouvertes.size();
-     origine = new Point[nbArcs];
-     destination = new Point[nbArcs];
-     residu = new int[nbArcs];
-     liaison = new Liaison[nbArcs];
-     for (Point p : domaine.getPoints()) {
-  sortants.put(p, new ArrayList<Integer>());
-     }
+            origine = new Point[nbArcs];
+            destination = new Point[nbArcs];
+            residu = new int[nbArcs];
+            liaison = new Liaison[nbArcs];
+            for (Point p : domaine.getPoints()) {
+                sortants.put(p, new ArrayList<Integer>());
+            }
 
-     for (int i = 0; i < ouvertes.size(); i++) {
-         Liaison l = ouvertes.get(i);
-  int aller = 2 * i;
-  int retour = 2 * i + 1;
+            for (int i = 0; i < ouvertes.size(); i++) {
+                Liaison l = ouvertes.get(i);
+                int aller = 2 * i;
+                int retour = 2 * i + 1;
 
-  origine[aller] = l.getDepart();
-  destination[aller] = l.getArrivee();
-  residu[aller] = capacite(l);
-         liaison[aller] = l;
+                origine[aller] = l.getDepart();
+                destination[aller] = l.getArrivee();
+                residu[aller] = capacite(l);
+                liaison[aller] = l;
 
-  origine[retour] = l.getArrivee();
-         destination[retour] = l.getDepart();
-  residu[retour] = 0;
-         liaison[retour] = l;
+                origine[retour] = l.getArrivee();
+                destination[retour] = l.getDepart();
+                residu[retour] = 0;
+                liaison[retour] = l;
 
-  ajouterSortant(l.getDepart(), aller);
-  ajouterSortant(l.getArrivee(), retour);
-     }
- }
-
- /**
-  * Ajoute un arc à la liste des arcs sortants d'un point.
-         *
-  * @param p   le point
-         * @param arc le numéro de l'arc
-         */
-        private void ajouterSortant(Point p, int arc) {
-     if (!sortants.containsKey(p)) {
-  sortants.put(p, new ArrayList<Integer>());
-     }
-     sortants.get(p).add(arc);
+                ajouterSortant(l.getDepart(), aller);
+                ajouterSortant(l.getArrivee(), retour);
+            }
         }
 
         /**
-  * Capacité d'une liaison dans le réseau.
+         * Ajoute un arc à la liste des arcs sortants d'un point.
          *
-  * @param l la liaison
+         * @param p   le point
+         * @param arc le numéro de l'arc
+         */
+        private void ajouterSortant(Point p, int arc) {
+            if (!sortants.containsKey(p)) {
+                sortants.put(p, new ArrayList<Integer>());
+            }
+            sortants.get(p).add(arc);
+        }
+
+        /**
+         * Capacité d'une liaison dans le réseau.
+         *
+         * @param l la liaison
          * @return la capacité de la remontée, ou INFINI pour une piste
-  */
- private static int capacite(Liaison l) {
-     if (l instanceof Remontee) {
-  return ((Remontee) l).getCapacite();
-     }
-     return INFINI;
- }
+         */
+        private static int capacite(Liaison l) {
+            if (l instanceof Remontee) {
+                return ((Remontee) l).getCapacite();
+            }
+            return INFINI;
+        }
 
         /**
          * Numéro de l'arc inverse (aller ↔ retour).
          *
-  * @param arc le numéro d'un arc
-  * @return le numéro de l'arc dans l'autre sens
+         * @param arc le numéro d'un arc
+         * @return le numéro de l'arc dans l'autre sens
          */
- private static int inverse(int arc) {
-     if (arc % 2 == 0) {
-         return arc + 1;
+        private static int inverse(int arc) {
+            if (arc % 2 == 0) {
+                return arc + 1;
             }
-     return arc - 1;
+            return arc - 1;
         }
 
         /**
          * BFS dans le graphe résiduel (on ne suit que les arcs de capacité restante > 0).
          *
-  * @param source le point de départ
+         * @param source le point de départ
          * @return pour chaque point atteint, l'arc par lequel on y arrive (-1 pour la source)
          */
- Map<Point, Integer> parcoursResiduel(Point source) {
-     Map<Point, Integer> arcArrivee = new HashMap<>();
-     Deque<Point> file = new ArrayDeque<>();
-     arcArrivee.put(source, -1);
-     file.add(source);
-     while (!file.isEmpty()) {
-         Point p = file.poll();
-  List<Integer> arcs = sortants.get(p);
-  if (arcs == null) {
-      continue;
-         }
-         for (int a : arcs) {
-      Point q = destination[a];
-      if (residu[a] > 0 && !arcArrivee.containsKey(q)) {
-   arcArrivee.put(q, a);
-          file.add(q);
-      }
-         }
-     }
-     return arcArrivee;
+        Map<Point, Integer> parcoursResiduel(Point source) {
+            Map<Point, Integer> arcArrivee = new HashMap<>();
+            Deque<Point> file = new ArrayDeque<>();
+            arcArrivee.put(source, -1);
+            file.add(source);
+            while (!file.isEmpty()) {
+                Point p = file.poll();
+                List<Integer> arcs = sortants.get(p);
+                if (arcs == null) {
+                    continue;
+                }
+                for (int a : arcs) {
+                    Point q = destination[a];
+                    if (residu[a] > 0 && !arcArrivee.containsKey(q)) {
+                        arcArrivee.put(q, a);
+                        file.add(q);
+                    }
+                }
+            }
+            return arcArrivee;
         }
 
         /**
          * Edmonds-Karp : tant qu'un BFS trouve un chemin augmentant, on y envoie le maximum.
-  *
+         *
          * @param source le point de départ
-  * @param puits  le point d'arrivée
+         * @param puits  le point d'arrivée
          * @return le flot maximal
          */
         int calculerFlot(Point source, Point puits) {
-     if (source.equals(puits)) {
-         return 0;
-     }
+            if (source.equals(puits)) {
+                return 0;
+            }
             int total = 0;
             while (true) {
-         Map<Point, Integer> arcArrivee = parcoursResiduel(source);
-  if (!arcArrivee.containsKey(puits)) {
-      break;
-  }
+                Map<Point, Integer> arcArrivee = parcoursResiduel(source);
+                if (!arcArrivee.containsKey(puits)) {
+                    break;
+                }
 
-  // plus petite capacité restante le long du chemin
-         int envoi = Integer.MAX_VALUE;
-         Point p = puits;
-         while (!p.equals(source)) {
-      int a = arcArrivee.get(p);
-      envoi = Math.min(envoi, residu[a]);
-      p = origine[a];
-  }
+                // plus petite capacité restante le long du chemin
+                int envoi = Integer.MAX_VALUE;
+                Point p = puits;
+                while (!p.equals(source)) {
+                    int a = arcArrivee.get(p);
+                    envoi = Math.min(envoi, residu[a]);
+                    p = origine[a];
+                }
 
-  // mise à jour du graphe résiduel
-         p = puits;
-         while (!p.equals(source)) {
-      int a = arcArrivee.get(p);
-      residu[a] = residu[a] - envoi;
-      residu[inverse(a)] = residu[inverse(a)] + envoi;
-      p = origine[a];
-         }
-  total = total + envoi;
-     }
-     return total;
+                // mise à jour du graphe résiduel
+                p = puits;
+                while (!p.equals(source)) {
+                    int a = arcArrivee.get(p);
+                    residu[a] = residu[a] - envoi;
+                    residu[inverse(a)] = residu[inverse(a)] + envoi;
+                    p = origine[a];
+                }
+                total = total + envoi;
+            }
+            return total;
         }
     }
 }

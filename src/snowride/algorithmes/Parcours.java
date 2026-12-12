@@ -37,27 +37,27 @@ public final class Parcours {
      * @throws IllegalArgumentException si le domaine ou le départ est null
      */
     public static Set<Point> accessibles(DomaineSkiable domaine, Point depart) {
- if (domaine == null || depart == null) {
-     throw new IllegalArgumentException("domaine et départ sont obligatoires");
- }
+        if (domaine == null || depart == null) {
+            throw new IllegalArgumentException("domaine et départ sont obligatoires");
+        }
         Set<Point> vus = new LinkedHashSet<>();
         Deque<Point> file = new ArrayDeque<>();
         vus.add(depart);
         file.add(depart);
 
         while (!file.isEmpty()) {
-     Point p = file.poll();
-     for (Liaison l : domaine.getSortantes(p)) {
-         if (!l.estOuverte()) {
-      continue;
-  }
-         Point q = l.getArrivee();
-         if (!vus.contains(q)) {
-      vus.add(q);
-      file.add(q);
-  }
-     }
- }
+            Point p = file.poll();
+            for (Liaison l : domaine.getSortantes(p)) {
+                if (!l.estOuverte()) {
+                    continue;
+                }
+                Point q = l.getArrivee();
+                if (!vus.contains(q)) {
+                    vus.add(q);
+                    file.add(q);
+                }
+            }
+        }
         return vus;
     }
 
@@ -71,15 +71,15 @@ public final class Parcours {
      */
     public static List<Set<Point>> composantesFortementConnexes(DomaineSkiable domaine) {
         if (domaine == null) {
-     throw new IllegalArgumentException("domaine obligatoire");
+            throw new IllegalArgumentException("domaine obligatoire");
         }
- Tarjan t = new Tarjan(domaine);
+        Tarjan t = new Tarjan(domaine);
         for (Point p : domaine.getPoints()) {
-     if (!t.indice.containsKey(p)) {
-  t.visiter(p);
-     }
+            if (!t.indice.containsKey(p)) {
+                t.visiter(p);
+            }
         }
- return t.composantes;
+        return t.composantes;
     }
 
     /**
@@ -90,28 +90,28 @@ public final class Parcours {
 
         /**
          * Domaine parcouru.
-  */
+         */
         private final DomaineSkiable domaine;
 
         /**
          * Prochain numéro de visite.
-  */
- private int compteur;
+         */
+        private int compteur;
 
         /**
          * Numéro de visite de chaque point.
-  */
- private final Map<Point, Integer> indice = new HashMap<>();
+         */
+        private final Map<Point, Integer> indice = new HashMap<>();
 
- /**
-  * Plus petit numéro atteignable depuis le point (lowlink).
-  */
+        /**
+         * Plus petit numéro atteignable depuis le point (lowlink).
+         */
         private final Map<Point, Integer> lowlink = new HashMap<>();
 
- /**
-  * Pile des points en cours de traitement.
+        /**
+         * Pile des points en cours de traitement.
          */
- private final Deque<Point> pile = new ArrayDeque<>();
+        private final Deque<Point> pile = new ArrayDeque<>();
 
         /**
          * Points présents dans la pile (pour un test rapide).
@@ -119,58 +119,58 @@ public final class Parcours {
         private final Set<Point> surPile = new HashSet<>();
 
         /**
-  * Composantes trouvées.
-  */
+         * Composantes trouvées.
+         */
         private final List<Set<Point>> composantes = new ArrayList<>();
 
         /**
          * Prépare l'algorithme.
          *
-  * @param domaine le domaine à découper
-  */
+         * @param domaine le domaine à découper
+         */
         Tarjan(DomaineSkiable domaine) {
-     this.domaine = domaine;
-     this.compteur = 0;
+            this.domaine = domaine;
+            this.compteur = 0;
         }
 
         /**
          * Visite un point et ses successeurs (DFS), puis ferme une composante si v en est la racine.
-  *
-  * @param v le point à visiter
+         *
+         * @param v le point à visiter
          */
         void visiter(Point v) {
-     indice.put(v, compteur);
-     lowlink.put(v, compteur);
-     compteur++;
-     pile.push(v);
-     surPile.add(v);
+            indice.put(v, compteur);
+            lowlink.put(v, compteur);
+            compteur++;
+            pile.push(v);
+            surPile.add(v);
 
-     for (Liaison l : domaine.getSortantes(v)) {
-  if (!l.estOuverte()) {
-      continue;
-         }
-  Point w = l.getArrivee();
-  if (!indice.containsKey(w)) {
-      // w pas encore visité
-      visiter(w);
-      lowlink.put(v, Math.min(lowlink.get(v), lowlink.get(w)));
-  } else if (surPile.contains(w)) {
-      // w est dans la composante en cours
-      lowlink.put(v, Math.min(lowlink.get(v), indice.get(w)));
-  }
-     }
+            for (Liaison l : domaine.getSortantes(v)) {
+                if (!l.estOuverte()) {
+                    continue;
+                }
+                Point w = l.getArrivee();
+                if (!indice.containsKey(w)) {
+                    // w pas encore visité
+                    visiter(w);
+                    lowlink.put(v, Math.min(lowlink.get(v), lowlink.get(w)));
+                } else if (surPile.contains(w)) {
+                    // w est dans la composante en cours
+                    lowlink.put(v, Math.min(lowlink.get(v), indice.get(w)));
+                }
+            }
 
-     // v est la racine d'une composante : on dépile jusqu'à lui
-     if (lowlink.get(v).equals(indice.get(v))) {
-         Set<Point> composante = new LinkedHashSet<>();
-         Point w;
-         do {
-      w = pile.pop();
-      surPile.remove(w);
-      composante.add(w);
-         } while (!w.equals(v));
-  composantes.add(composante);
-     }
+            // v est la racine d'une composante : on dépile jusqu'à lui
+            if (lowlink.get(v).equals(indice.get(v))) {
+                Set<Point> composante = new LinkedHashSet<>();
+                Point w;
+                do {
+                    w = pile.pop();
+                    surPile.remove(w);
+                    composante.add(w);
+                } while (!w.equals(v));
+                composantes.add(composante);
+            }
         }
     }
 }

@@ -34,7 +34,7 @@ public final class Dijkstra {
     private static class Entree implements Comparable<Entree> {
 
         /**
-  * Distance depuis le départ au moment de l'ajout.
+         * Distance depuis le départ au moment de l'ajout.
          */
         private final double distance;
 
@@ -52,28 +52,28 @@ public final class Dijkstra {
          * Crée une entrée.
          *
          * @param distance distance depuis le départ
-  * @param point    point concerné
-  * @param ordre    numéro d'ajout dans la file
-  */
- Entree(double distance, Point point, long ordre) {
-     this.distance = distance;
-     this.point = point;
-     this.ordre = ordre;
+         * @param point    point concerné
+         * @param ordre    numéro d'ajout dans la file
+         */
+        Entree(double distance, Point point, long ordre) {
+            this.distance = distance;
+            this.point = point;
+            this.ordre = ordre;
         }
 
         /**
          * Compare d'abord les distances, puis l'ordre d'ajout.
          *
          * @param autre l'autre entrée
-  * @return un nombre négatif, nul ou positif
+         * @return un nombre négatif, nul ou positif
          */
         @Override
         public int compareTo(Entree autre) {
-     int c = Double.compare(distance, autre.distance);
-     if (c != 0) {
-         return c;
-     }
-     return Long.compare(ordre, autre.ordre);
+            int c = Double.compare(distance, autre.distance);
+            if (c != 0) {
+                return c;
+            }
+            return Long.compare(ordre, autre.ordre);
         }
     }
 
@@ -87,81 +87,81 @@ public final class Dijkstra {
      * @param arrivee le point d'arrivée
      * @param pref    les préférences (null = aucune préférence, critère durée)
      * @return l'itinéraire trouvé (vide si départ = arrivée), ou null s'il n'existe pas
-     *         ou s'il dépasse les limites de la préférence
+     * ou s'il dépasse les limites de la préférence
      * @throws IllegalArgumentException si le domaine, le départ ou l'arrivée est null
      */
     public static Itineraire plusCourtChemin(DomaineSkiable domaine, Point depart, Point arrivee,
-          Preference pref) {
+                                             Preference pref) {
         if (domaine == null || depart == null || arrivee == null) {
-     throw new IllegalArgumentException("domaine, départ et arrivée sont obligatoires");
+            throw new IllegalArgumentException("domaine, départ et arrivée sont obligatoires");
         }
- if (pref == null) {
+        if (pref == null) {
             pref = new Preference();
         }
         if (depart.equals(arrivee)) {
-     return new Itineraire(new ArrayList<Liaison>());
+            return new Itineraire(new ArrayList<Liaison>());
         }
 
         // dist : meilleure distance connue ; predecesseur : liaison par laquelle on arrive
         Map<Point, Double> dist = new HashMap<>();
         Map<Point, Liaison> predecesseur = new HashMap<>();
- PriorityQueue<Entree> file = new PriorityQueue<>();
+        PriorityQueue<Entree> file = new PriorityQueue<>();
         long compteur = 0;
 
- dist.put(depart, 0.0);
+        dist.put(depart, 0.0);
         file.add(new Entree(0.0, depart, compteur));
         compteur++;
 
         boolean arriveeAtteinte = false;
         while (!file.isEmpty()) {
-     Entree e = file.poll();
-     Point p = e.point;
+            Entree e = file.poll();
+            Point p = e.point;
 
-     // entrée périmée : on a trouvé mieux depuis (suppression paresseuse)
-     if (e.distance > dist.get(p)) {
-  continue;
-     }
-     // on s'arrête dès que l'arrivée sort de la file
-     if (p.equals(arrivee)) {
-         arriveeAtteinte = true;
-  break;
-     }
+            // entrée périmée : on a trouvé mieux depuis (suppression paresseuse)
+            if (e.distance > dist.get(p)) {
+                continue;
+            }
+            // on s'arrête dès que l'arrivée sort de la file
+            if (p.equals(arrivee)) {
+                arriveeAtteinte = true;
+                break;
+            }
 
-     // les sortantes sont dans l'ordre du fichier
-     for (Liaison l : domaine.getSortantes(p)) {
-         if (!l.estOuverte() || !pref.accepte(l)) {
-      continue;
-         }
-         Point q = l.getArrivee();
-         double nouvelle = e.distance + l.getPoids(pref.getCritere());
-         Double ancienne = dist.get(q);
-         if (ancienne == null || nouvelle < ancienne) {
-      dist.put(q, nouvelle);
-      predecesseur.put(q, l);
-      file.add(new Entree(nouvelle, q, compteur));
-      compteur++;
-         }
+            // les sortantes sont dans l'ordre du fichier
+            for (Liaison l : domaine.getSortantes(p)) {
+                if (!l.estOuverte() || !pref.accepte(l)) {
+                    continue;
+                }
+                Point q = l.getArrivee();
+                double nouvelle = e.distance + l.getPoids(pref.getCritere());
+                Double ancienne = dist.get(q);
+                if (ancienne == null || nouvelle < ancienne) {
+                    dist.put(q, nouvelle);
+                    predecesseur.put(q, l);
+                    file.add(new Entree(nouvelle, q, compteur));
+                    compteur++;
+                }
             }
         }
 
         if (!arriveeAtteinte) {
-     return null;
+            return null;
         }
 
         // reconstruction en remontant les prédécesseurs depuis l'arrivée
         List<Liaison> liaisons = new ArrayList<>();
         Point courant = arrivee;
         while (!courant.equals(depart)) {
-     Liaison l = predecesseur.get(courant);
+            Liaison l = predecesseur.get(courant);
             liaisons.add(l);
-     courant = l.getDepart();
- }
+            courant = l.getDepart();
+        }
         Collections.reverse(liaisons);
 
         Itineraire itineraire = new Itineraire(liaisons);
- if (!respecteLimites(itineraire, pref)) {
+        if (!respecteLimites(itineraire, pref)) {
             return null;
- }
+        }
         return itineraire;
     }
 
@@ -174,14 +174,14 @@ public final class Dijkstra {
      */
     private static boolean respecteLimites(Itineraire it, Preference pref) {
         if (pref.getDureeMax() > 0 && it.getDureeTotale() > pref.getDureeMax()) {
-     return false;
- }
-        if (pref.getLongueurMax() > 0 && it.getLongueurTotale() > pref.getLongueurMax()) {
-     return false;
-        }
- if (pref.getNbDescentesMax() > 0 && it.getNombreDescentes() > pref.getNbDescentesMax()) {
             return false;
- }
+        }
+        if (pref.getLongueurMax() > 0 && it.getLongueurTotale() > pref.getLongueurMax()) {
+            return false;
+        }
+        if (pref.getNbDescentesMax() > 0 && it.getNombreDescentes() > pref.getNbDescentesMax()) {
+            return false;
+        }
         return true;
     }
 }

@@ -41,7 +41,7 @@ public final class RechercheBoucle {
      * @throws IllegalArgumentException si le domaine ou le départ est null
      */
     public static ParcoursGlisse chercher(DomaineSkiable domaine, Point depart, Preference pref) {
- return chercher(domaine, depart, pref, true);
+        return chercher(domaine, depart, pref, true);
     }
 
     /**
@@ -57,18 +57,18 @@ public final class RechercheBoucle {
      * @throws IllegalArgumentException si le domaine ou le départ est null
      */
     public static ParcoursGlisse chercher(DomaineSkiable domaine, Point depart, Preference pref,
-      boolean retourAuDepart) {
+                                          boolean retourAuDepart) {
         if (domaine == null || depart == null) {
-     throw new IllegalArgumentException("domaine et départ sont obligatoires");
+            throw new IllegalArgumentException("domaine et départ sont obligatoires");
         }
         if (pref == null) {
-     pref = new Preference();
+            pref = new Preference();
         }
- Recherche r = new Recherche(domaine, depart, pref, retourAuDepart);
- r.explorer(depart, 0, 0, 0);
+        Recherche r = new Recherche(domaine, depart, pref, retourAuDepart);
+        r.explorer(depart, 0, 0, 0);
         if (r.meilleur == null) {
-     return null;
- }
+            return null;
+        }
         return new ParcoursGlisse(r.meilleur, retourAuDepart);
     }
 
@@ -78,18 +78,18 @@ public final class RechercheBoucle {
     private static class Recherche {
 
         /**
-  * Domaine parcouru.
+         * Domaine parcouru.
          */
         private final DomaineSkiable domaine;
 
         /**
-  * Point de départ.
+         * Point de départ.
          */
- private final Point depart;
+        private final Point depart;
 
         /**
          * Préférences de l'usager.
-  */
+         */
         private final Preference pref;
 
         /**
@@ -103,130 +103,130 @@ public final class RechercheBoucle {
         private final double dureeMax;
 
         /**
-  * Chemin en cours de construction.
+         * Chemin en cours de construction.
          */
         private final List<Liaison> chemin = new ArrayList<>();
 
- /**
-  * Liaisons déjà prises dans le chemin en cours.
-  */
- private final Set<Liaison> utilisees = new HashSet<>();
+        /**
+         * Liaisons déjà prises dans le chemin en cours.
+         */
+        private final Set<Liaison> utilisees = new HashSet<>();
 
         /**
          * Copie du meilleur chemin trouvé (null si aucun).
-  */
- private List<Liaison> meilleur;
+         */
+        private List<Liaison> meilleur;
 
- /**
-  * Nombre de descentes du meilleur chemin.
+        /**
+         * Nombre de descentes du meilleur chemin.
          */
         private int meilleuresDescentes;
 
         /**
          * Durée du meilleur chemin.
-  */
+         */
         private double meilleureDuree;
 
         /**
          * Prépare la recherche.
          *
-  * @param domaine        le domaine
-         * @param depart  le départ
-  * @param pref    les préférences
-  * @param retourAuDepart true si le retour au départ est imposé
+         * @param domaine        le domaine
+         * @param depart         le départ
+         * @param pref           les préférences
+         * @param retourAuDepart true si le retour au départ est imposé
          */
         Recherche(DomaineSkiable domaine, Point depart, Preference pref, boolean retourAuDepart) {
-     this.domaine = domaine;
-     this.depart = depart;
-     this.pref = pref;
+            this.domaine = domaine;
+            this.depart = depart;
+            this.pref = pref;
             this.retourAuDepart = retourAuDepart;
-     if (pref.getDureeMax() > 0) {
-         this.dureeMax = pref.getDureeMax();
+            if (pref.getDureeMax() > 0) {
+                this.dureeMax = pref.getDureeMax();
             } else {
-         this.dureeMax = DUREE_MAX_DEFAUT;
-     }
-     this.meilleur = null;
+                this.dureeMax = DUREE_MAX_DEFAUT;
+            }
+            this.meilleur = null;
         }
 
         /**
          * Prolonge le chemin en cours depuis le point courant (appel récursif).
          *
-  * @param courant   le point où l'on se trouve
-  * @param duree     durée cumulée du chemin en cours
-  * @param longueur  longueur cumulée du chemin en cours
-  * @param descentes nombre de pistes dans le chemin en cours
-  */
- void explorer(Point courant, double duree, double longueur, int descentes) {
+         * @param courant   le point où l'on se trouve
+         * @param duree     durée cumulée du chemin en cours
+         * @param longueur  longueur cumulée du chemin en cours
+         * @param descentes nombre de pistes dans le chemin en cours
+         */
+        void explorer(Point courant, double duree, double longueur, int descentes) {
             for (Liaison l : domaine.getSortantes(courant)) {
-         if (!l.estOuverte() || !pref.accepte(l) || utilisees.contains(l)) {
-      continue;
-  }
-         double nouvelleDuree = duree + l.getDuree();
-         double nouvelleLongueur = longueur + l.getLongueur();
-         int nouvellesDescentes = descentes;
-  if (l instanceof Piste) {
-      nouvellesDescentes++;
-         }
+                if (!l.estOuverte() || !pref.accepte(l) || utilisees.contains(l)) {
+                    continue;
+                }
+                double nouvelleDuree = duree + l.getDuree();
+                double nouvelleLongueur = longueur + l.getLongueur();
+                int nouvellesDescentes = descentes;
+                if (l instanceof Piste) {
+                    nouvellesDescentes++;
+                }
 
-         // élagage : on coupe la branche si une limite est dépassée
-         if (nouvelleDuree > dureeMax) {
-      continue;
-  }
-         if (pref.getLongueurMax() > 0 && nouvelleLongueur > pref.getLongueurMax()) {
-      continue;
-         }
-  if (pref.getNbDescentesMax() > 0 && nouvellesDescentes > pref.getNbDescentesMax()) {
-      continue;
-  }
+                // élagage : on coupe la branche si une limite est dépassée
+                if (nouvelleDuree > dureeMax) {
+                    continue;
+                }
+                if (pref.getLongueurMax() > 0 && nouvelleLongueur > pref.getLongueurMax()) {
+                    continue;
+                }
+                if (pref.getNbDescentesMax() > 0 && nouvellesDescentes > pref.getNbDescentesMax()) {
+                    continue;
+                }
 
-  // on avance
-         chemin.add(l);
-  utilisees.add(l);
+                // on avance
+                chemin.add(l);
+                utilisees.add(l);
 
-         if (estCandidat(l)) {
-      comparer(nouvelleDuree, nouvellesDescentes);
-         }
-  explorer(l.getArrivee(), nouvelleDuree, nouvelleLongueur, nouvellesDescentes);
+                if (estCandidat(l)) {
+                    comparer(nouvelleDuree, nouvellesDescentes);
+                }
+                explorer(l.getArrivee(), nouvelleDuree, nouvelleLongueur, nouvellesDescentes);
 
-  // retour arrière
-  chemin.remove(chemin.size() - 1);
-         utilisees.remove(l);
-     }
+                // retour arrière
+                chemin.remove(chemin.size() - 1);
+                utilisees.remove(l);
+            }
         }
 
         /**
          * Indique si le chemin en cours, qui se termine par la liaison l, est un candidat.
-  *
+         *
          * @param derniere la dernière liaison du chemin
-  * @return true si le chemin est un parcours valide
+         * @return true si le chemin est un parcours valide
          */
         private boolean estCandidat(Liaison derniere) {
-     if (retourAuDepart) {
-         return derniere.getArrivee().equals(depart);
-     }
-     return derniere instanceof Piste;
+            if (retourAuDepart) {
+                return derniere.getArrivee().equals(depart);
+            }
+            return derniere instanceof Piste;
         }
 
- /**
-  * Garde le chemin en cours s'il est meilleur que le meilleur connu.
-  *
-  * @param duree     durée du chemin en cours
+        /**
+         * Garde le chemin en cours s'il est meilleur que le meilleur connu.
+         *
+         * @param duree     durée du chemin en cours
          * @param descentes nombre de descentes du chemin en cours
          */
- private void comparer(double duree, int descentes) {
-     boolean mieux = false;
-     if (meilleur == null) {
-         mieux = true;
-     } else if (descentes > meilleuresDescentes) {
-         mieux = true;
-     } else if (descentes == meilleuresDescentes && duree > meilleureDuree) {
-  mieux = true;
-     }
-     if (mieux) {
-         meilleur = new ArrayList<>(chemin);
-  meilleuresDescentes = descentes;
-  meilleureDuree = duree;
-     }
- }
+        private void comparer(double duree, int descentes) {
+            boolean mieux = false;
+            if (meilleur == null) {
+                mieux = true;
+            } else if (descentes > meilleuresDescentes) {
+                mieux = true;
+            } else if (descentes == meilleuresDescentes && duree > meilleureDuree) {
+                mieux = true;
+            }
+            if (mieux) {
+                meilleur = new ArrayList<>(chemin);
+                meilleuresDescentes = descentes;
+                meilleureDuree = duree;
+            }
+        }
     }
 }
