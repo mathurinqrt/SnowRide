@@ -900,6 +900,12 @@ public class Controleur {
 
         if (puits != null) {
             int flotApres = AnalyseCapacite.flotMax(d, source, puits);
+            if (flotAvant >= AnalyseCapacite.INFINI || flotApres >= AnalyseCapacite.INFINI) {
+                // pas de différence calculable avec un flot illimité
+                vue.afficherMessage("Flot de " + source.getId() + " vers " + puits.getId() + " : "
+                        + texteFlot(flotAvant) + " avant, " + texteFlot(flotApres) + " après.");
+                return;
+            }
             vue.afficherMessage("Flot de " + source.getId() + " vers " + puits.getId() + " : "
                     + flotAvant + " avant, " + flotApres + " après (" + signe(flotApres - flotAvant) + ").");
             vue.afficherMessage("Goulot(s) après : " + listeIdsRemontees(AnalyseCapacite.goulots(d, source, puits)));
@@ -1015,6 +1021,11 @@ public class Controleur {
      */
     private void afficherFlot(DomaineSkiable d, Point source, Point puits) {
         int flot = AnalyseCapacite.flotMax(d, source, puits);
+        if (flot >= AnalyseCapacite.INFINI) {
+            vue.afficherMessage("Flot maximal de " + source.getNom() + " vers " + puits.getNom() + " : illimité.");
+            vue.afficherMessage("On peut y aller uniquement par des pistes : aucune remontée ne limite le débit.");
+            return;
+        }
         vue.afficherMessage("Flot maximal de " + source.getNom() + " vers " + puits.getNom() + " : "
                 + flot + " skieurs/h.");
         if (flot == 0) {
@@ -1198,6 +1209,19 @@ public class Controleur {
             return "+" + n;
         }
         return String.valueOf(n);
+    }
+
+    /**
+     * Texte d'un flot : le nombre de skieurs/h, ou « illimité » si seules des pistes sont utilisées.
+     *
+     * @param flot le flot calculé par AnalyseCapacite.flotMax
+     * @return par exemple « 1800 skieurs/h » ou « illimité (uniquement des pistes) »
+     */
+    private String texteFlot(int flot) {
+        if (flot >= AnalyseCapacite.INFINI) {
+            return "illimité (uniquement des pistes)";
+        }
+        return flot + " skieurs/h";
     }
 
     /**

@@ -45,7 +45,8 @@ public final class AnalyseCapacite {
      * @param domaine le domaine skiable
      * @param source  le point de départ des skieurs
      * @param puits   le point d'arrivée des skieurs
-     * @return le flot maximal en skieurs/h (0 si source = puits)
+     * @return le flot maximal en skieurs/h (0 si source = puits), ou {@link #INFINI}
+     * si le puits est atteignable uniquement par des pistes (flot illimité)
      * @throws IllegalArgumentException si un paramètre est null
      */
     public static int flotMax(DomaineSkiable domaine, Point source, Point puits) {
@@ -63,7 +64,7 @@ public final class AnalyseCapacite {
      * @param domaine le domaine skiable
      * @param source  le point de départ des skieurs
      * @param puits   le point d'arrivée des skieurs
-     * @return les remontées goulots (liste vide si source = puits)
+     * @return les remontées goulots (liste vide si source = puits ou si le flot est illimité)
      * @throws IllegalArgumentException si un paramètre est null
      */
     public static List<Remontee> goulots(DomaineSkiable domaine, Point source, Point puits) {
@@ -73,7 +74,10 @@ public final class AnalyseCapacite {
             return resultat;
         }
         Reseau r = new Reseau(domaine);
-        r.calculerFlot(source, puits);
+        if (r.calculerFlot(source, puits) >= INFINI) {
+            // flot illimité : aucune remontée ne limite le débit
+            return resultat;
+        }
         Map<Point, Integer> atteints = r.parcoursResiduel(source);
 
         // on ne regarde que les arcs « aller » (indices pairs)
@@ -312,7 +316,7 @@ public final class AnalyseCapacite {
          *
          * @param source le point de départ
          * @param puits  le point d'arrivée
-         * @return le flot maximal
+         * @return le flot maximal, ou INFINI si un chemin n'utilise que des pistes
          */
         int calculerFlot(Point source, Point puits) {
             if (source.equals(puits)) {
@@ -332,6 +336,12 @@ public final class AnalyseCapacite {
                     int a = arcArrivee.get(p);
                     envoi = Math.min(envoi, residu[a]);
                     p = origine[a];
+                }
+
+                // chemin uniquement par des pistes : aucune remontée ne limite le flot.
+                // On s'arrête tout de suite, sinon la somme de plusieurs INFINI déborderait.
+                if (envoi >= INFINI) {
+                    return INFINI;
                 }
 
                 // mise à jour du graphe résiduel

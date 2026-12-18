@@ -3,6 +3,7 @@ package snowride.algorithmes;
 import org.junit.jupiter.api.Test;
 import snowride.modele.DomaineSkiable;
 import snowride.modele.Etat;
+import snowride.modele.Point;
 import snowride.modele.Remontee;
 
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests de l'analyse des capacités (Edmonds-Karp, goulots, taux de charge) : A11 à A15.
@@ -87,6 +89,33 @@ public class AnalyseCapaciteTest {
  DomaineSkiable d = OutilsTest.grand();
         assertEquals(1800, AnalyseCapacite.flotMax(d, d.getPoint("P1"), d.getPoint("P6")));
  assertEquals(List.of("R3"), idsRemontees(AnalyseCapacite.goulots(d, d.getPoint("P1"), d.getPoint("P6"))));
+    }
+
+    /**
+     * Flot illimité : si le puits est atteignable uniquement par des pistes, le flot vaut INFINI,
+     * sans débordement d'entier (avant la correction, P4 vers P8 donnait un flot négatif),
+     * et aucune remontée n'est un goulot.
+     *
+     * @throws Exception si le fichier ne peut pas être lu
+     */
+    @Test
+    public void flotIllimiteParPistes() throws Exception {
+        DomaineSkiable d = OutilsTest.exemple();
+        // P1 -> P8 : 2 pistes au départ ; P4 -> P8 : 3 chemins par pistes (PI11, PI12, PI7 + PI9)
+        assertEquals(AnalyseCapacite.INFINI, AnalyseCapacite.flotMax(d, d.getPoint("P1"), d.getPoint("P8")));
+        assertEquals(AnalyseCapacite.INFINI, AnalyseCapacite.flotMax(d, d.getPoint("P4"), d.getPoint("P8")));
+        assertEquals(List.of(), idsRemontees(AnalyseCapacite.goulots(d, d.getPoint("P4"), d.getPoint("P8"))));
+
+        // aucun flot négatif, sur aucune paire des deux domaines
+        for (DomaineSkiable g : List.of(OutilsTest.exemple(), OutilsTest.grand())) {
+            for (Point s : g.getPoints()) {
+                for (Point t : g.getPoints()) {
+                    int flot = AnalyseCapacite.flotMax(g, s, t);
+                    assertTrue(flot >= 0 && flot <= AnalyseCapacite.INFINI,
+                            s.getId() + " -> " + t.getId() + " : " + flot);
+                }
+            }
+        }
     }
 
     /**
